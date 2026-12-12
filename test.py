@@ -89,10 +89,10 @@ class MainPage(tk.Frame):
         self.progress_frame = ctk.CTkFrame(self.dashboard_frame, fg_color="transparent")
         self.progress_frame.grid(row=0, column=0, padx=5, pady=5, sticky="nsew")
 
-        self.calorie_title = ctk.CTkLabel(
-            self.progress_frame, text="Calorie Progress", font=("Arial", 16, "bold")
-        )
+        self.calorie_title = ctk.CTkLabel(self.progress_frame, text="Calorie Progress")
         self.calorie_title.pack(pady=10)
+        self.calories_consumed = 1500
+        self.tdee = 2000
 
         self.myload = circularprogressbar.CircularProgressBar(
             self.progress_frame,
@@ -100,6 +100,8 @@ class MainPage(tk.Frame):
             color1="#2ecc71",
             color2="#444444",
             background="#323232",
+            tdee=self.tdee,
+            calories_left=self.tdee - self.calories_consumed,
         )
         self.myload.pack(pady=10)
 
@@ -118,11 +120,11 @@ class MainPage(tk.Frame):
         self.macro_chart = CTkPieChart(
             self.chart_frame,
             values={
-                "Protein": {"value": self.protein, "color": "#3498db"},
-                "Fat": {"value": self.fat, "color": "#e67e22"},
-                "Carbs": {"value": self.carbs, "color": "#2ecc71"},
+                "Protein": {"value": self.protein, "color": "#e67e22"},
+                "Fat": {"value": self.fat, "color": "#2ecc71"},
+                "Carbs": {"value": self.carbs, "color": "#3498db"},
             },
-            radius=150,
+            radius=170,
             line_width=55,
             border_width=3,
             border_color="#323232",
@@ -170,10 +172,15 @@ class MainPage(tk.Frame):
             f"TDEE: {tdee:.1f} kcal/day"
         )
 
-        calories_consumed = 1500
-        calorie_percentage = (calories_consumed / tdee) * 100
+        self.tdee = tdee
+
+        calorie_percentage = (self.calories_consumed / self.tdee) * 100
+        calories_left = self.tdee - self.calories_consumed
+
+        self.myload.tdee = round(self.tdee)
+        self.myload.calories_left = round(calories_left)
+
         self.myload.change(calorie_percentage)
-        self.info_label.configure(text=info)
 
     def reset_profile(self):
         if os.path.exists(PROFILE_PATH):
