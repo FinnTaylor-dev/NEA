@@ -386,7 +386,7 @@ class SettingPage(tk.Frame):
             }
 
         # Title
-        self.title_label = ctk.CTkLabel(self, text="Settings", font=("Arial", 22))
+        self.title_label = ctk.CTkLabel(self, text="Settings", justify="center")
         self.title_label.grid(row=0, column=0, columnspan=2, pady=15)
 
         # Gender
@@ -405,7 +405,7 @@ class SettingPage(tk.Frame):
         ).grid(row=1, column=2, sticky="w")
 
         # Weight
-        ttk.Label(self, text="Weight (kg):").grid(
+        ttk.Label(self, text="Weight (kg):", justify="center").grid(
             row=2, column=0, sticky="w", padx=10, pady=5
         )
 
@@ -414,7 +414,7 @@ class SettingPage(tk.Frame):
         self.weight_entry.insert(0, str(profile["weight_kg"]))
 
         # Height
-        ttk.Label(self, text="Height (cm):").grid(
+        ttk.Label(self, text="Height (cm):", justify="center").grid(
             row=3, column=0, sticky="w", padx=10, pady=5
         )
 
@@ -423,14 +423,16 @@ class SettingPage(tk.Frame):
         self.height_entry.insert(0, str(profile["height_cm"]))
 
         # Age
-        ttk.Label(self, text="Age:").grid(row=4, column=0, sticky="w", padx=10, pady=5)
+        ttk.Label(self, text="Age:", justify="center").grid(
+            row=4, column=0, sticky="w", padx=10, pady=5
+        )
 
         self.age_entry = ttk.Entry(self)
         self.age_entry.grid(row=4, column=1, columnspan=2, padx=10, pady=5)
         self.age_entry.insert(0, str(profile["age"]))
 
         # Body fat
-        ttk.Label(self, text="Body Fat (%):").grid(
+        ttk.Label(self, text="Body Fat (%):", justify="center").grid(
             row=5, column=0, sticky="w", padx=10, pady=5
         )
 
@@ -439,7 +441,7 @@ class SettingPage(tk.Frame):
         self.bodyfat_entry.insert(0, str(profile["bodyfat_percent"]))
 
         # Activity level
-        ttk.Label(self, text="Activity Level:").grid(
+        ttk.Label(self, text="Activity Level:", justify="center").grid(
             row=6, column=0, sticky="w", padx=10, pady=5
         )
 
@@ -498,6 +500,7 @@ class SettingPage(tk.Frame):
                 json.dump(profile, f, indent=2)
 
             self.result_label.config(text="Settings saved successfully!")
+            print("Updated profile settings")
 
             # Recalculate and refresh main page
             self.parent.refresh_main_page()

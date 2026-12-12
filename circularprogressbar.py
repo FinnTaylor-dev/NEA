@@ -1,51 +1,46 @@
-# Circular progressbar for Tkinter (Python)
-# Copyright @raspiduino on github
-# Date created 2/11/2020
+import tkinter as tk
 
-# Import tkinter
 
-try:
-    import Tkinter as tk # For Python 2
-except ImportError:
-    import tkinter as tk # For Python 3
+class CircularProgressBar(tk.Frame):
+    def __init__(
+        self, root, percent=0, color1="#2ecc71", color2="#d3d3d3", background=None
+    ):
+        super().__init__(root, bg=background or root.cget("bg"))
 
-class CircularProgressBar():
-    '''
-    Circular LoadBar class
-    Usuage: myloadbar = CircularProgressBar(root, x, y, r1, r2, percent=0, color1=green, color2=white, color3=white)
-    ------------------
-    root: root windows
-    x       : x location of the loadbar's center point
-    y       : y location of the loadbar's center point
-    (About 3 circles, please see the repo's note)
-    r1      : radius of the first circle
-    r2      : radius of the second circle
-    percent : original percent of the loadbar
-    color1  : color of the first circle (default is green)
-    color2  : color of the second circle (default is white)
-    color3  : color of the third circle (default is white)
-    '''
-    def __init__(self, root, x, y, r1, r2, percent=0, color1="green", color2="white", color3="white"):
-        self.x = x # x location of the loadbar's center point
-        self.y = y # y location of the loadbar's center point
-        self.r1 = r1 # Radius of the first circle
-        self.r2 = r2 # Radius of the second circle
-        self.percent = percent # Load percent
-        self.degree = self.percent*3.6 # Convert percent to degree
-        self.color1 = color1 # Color of the first circle
-        self.color2 = color2 # Color of the second circle
-        self.color3 = color3 # Color of the third circle
-        # Create canvas
-        self.canvas = tk.Canvas(root, width=self.r1, height=self.r1)
-        self.canvas.pack(fill="both", expand=True)
-        self.c3 = self.canvas.create_oval((x-r1/2), (y-r1/2), (x+r1/2), (y+r1/2), fill=self.color3) # Create circle 3
-        self.c1 = self.canvas.create_arc((x-r1/2), (y-r1/2), (x+r1/2), (y+r1/2), start=0, extent=self.degree, fill=self.color1) # Create circle 1
-        self.c2 = self.canvas.create_oval((x-r2/2), (y-r2/2), (x+r2/2), (y+r2/2), fill=self.color2) # Create circle 2
+        self.percent = percent
+        self.color1 = color1
+        self.color2 = color2
+        self.background = background or root.cget("bg")
+
+        self.canvas = tk.Canvas(
+            self, width=180, height=180, bg=self.background, highlightthickness=0
+        )
+        self.canvas.pack()
+
+        self.draw()
+
+    def draw(self):
+        self.canvas.delete("all")
+        self.canvas.create_oval(15, 15, 165, 165, outline=self.color2, width=15)
+        self.canvas.create_arc(
+            15,
+            15,
+            165,
+            165,
+            start=90,
+            extent=-(min(self.percent, 100) * 3.6),
+            style="arc",
+            outline=self.color1,
+            width=15,
+        )
+        self.canvas.create_text(
+            90,
+            78,
+            text=f"{self.percent:.0f}%",
+            fill="white",
+        )
+        self.canvas.create_text(90, 108, text="Calories", fill="white")
+
     def change(self, newpercent):
-        '''
-        Change the load percent
-        Usuage: myloadbar.change(yournewpercent)
-        '''
-        self.percent = newpercent
-        self.degree = self.percent*3.6
-        self.canvas.itemconfigure(self.c1, extent=self.degree)
+        self.percent = max(0, newpercent)
+        self.draw()
