@@ -8,6 +8,14 @@ from tkinter import ttk
 
 import customtkinter as ctk
 
+# Constants
+PROFILE_PATH = "data/profile.json"
+ACTIVITY_MULTIPLIERS = {
+    "Sedentary": 1.2,
+    "Lightly Active": 1.375,
+    "Moderately Active": 1.55,
+    "Very Active": 1.725,
+}
 DB_PATH = Path("data/nutritracker.db")
 
 
@@ -106,16 +114,6 @@ def get_daily_totals(day):
 def delete_food_entry(entry_id):
     with get_connection() as conn:
         conn.execute("DELETE FROM food_entries WHERE id = ?", (entry_id,))
-
-
-# Constants
-PROFILE_PATH = "data/profile.json"
-ACTIVITY_MULTIPLIERS = {
-    "Sedentary": 1.2,
-    "Lightly Active": 1.375,
-    "Moderately Active": 1.55,
-    "Very Active": 1.725,
-}
 
 
 def profile_exists():
@@ -374,163 +372,142 @@ class SettingPage(tk.Frame):
         super().__init__(parent)
         self.parent = app
 
-        self.title_label = tk.Label(self, text="Settings", justify="center")
-        self.title_label.pack(fill="x", pady=10)
-
-        self.info_label = tk.Label(self, text="", justify="left")
-        self.info_label.pack(fill="both", expand=True, padx=10, pady=10)
-
-        # Only load and show profile if it exists
+        # load existing profile information
         if profile_exists():
             profile = load_profile()
-            gender = profile["gender"]
-            weight = profile["weight_kg"]
-            height = profile["height_cm"]
-            age = profile["age"]
-            bodyfat = profile["bodyfat_percent"]
-            activity_level = profile["activity_level"]
-
         else:
-            self.info_label.config(text="No profile found. Please complete setup.")
+            profile = {
+                "gender": "Male",
+                "weight_kg": 67,
+                "height_cm": 178,
+                "age": 17,
+                "bodyfat_percent": 0,
+                "activity_level": "Sedentary",
+            }
 
-        self.setting_btn = ctk.CTkButton(self, text="Home", command=self.main)
-        self.setting_btn.pack(pady=10)
+        # Title
+        self.title_label = ctk.CTkLabel(self, text="Settings", font=("Arial", 22))
+        self.title_label.grid(row=0, column=0, columnspan=2, pady=15)
+
+        # Gender
+        ttk.Label(self, text="Gender:").grid(
+            row=1, column=0, sticky="w", padx=10, pady=5
+        )
+
+        self.gender_var = tk.StringVar(value=profile["gender"])
+
+        ctk.CTkRadioButton(
+            self, text="Male", variable=self.gender_var, value="Male"
+        ).grid(row=1, column=1, sticky="w")
+
+        ctk.CTkRadioButton(
+            self, text="Female", variable=self.gender_var, value="Female"
+        ).grid(row=1, column=2, sticky="w")
+
+        # Weight
+        ttk.Label(self, text="Weight (kg):").grid(
+            row=2, column=0, sticky="w", padx=10, pady=5
+        )
+
+        self.weight_entry = ttk.Entry(self)
+        self.weight_entry.grid(row=2, column=1, columnspan=2, padx=10, pady=5)
+        self.weight_entry.insert(0, str(profile["weight_kg"]))
+
+        # Height
+        ttk.Label(self, text="Height (cm):").grid(
+            row=3, column=0, sticky="w", padx=10, pady=5
+        )
+
+        self.height_entry = ttk.Entry(self)
+        self.height_entry.grid(row=3, column=1, columnspan=2, padx=10, pady=5)
+        self.height_entry.insert(0, str(profile["height_cm"]))
+
+        # Age
+        ttk.Label(self, text="Age:").grid(row=4, column=0, sticky="w", padx=10, pady=5)
+
+        self.age_entry = ttk.Entry(self)
+        self.age_entry.grid(row=4, column=1, columnspan=2, padx=10, pady=5)
+        self.age_entry.insert(0, str(profile["age"]))
+
+        # Body fat
+        ttk.Label(self, text="Body Fat (%):").grid(
+            row=5, column=0, sticky="w", padx=10, pady=5
+        )
+
+        self.bodyfat_entry = ttk.Entry(self)
+        self.bodyfat_entry.grid(row=5, column=1, columnspan=2, padx=10, pady=5)
+        self.bodyfat_entry.insert(0, str(profile["bodyfat_percent"]))
+
+        # Activity level
+        ttk.Label(self, text="Activity Level:").grid(
+            row=6, column=0, sticky="w", padx=10, pady=5
+        )
+
+        levels = ["Sedentary", "Lightly Active", "Moderately Active", "Very Active"]
+
+        self.activity_var = tk.StringVar(value=profile["activity_level"])
+
+        self.activity_entry = tk.OptionMenu(self, self.activity_var, *levels)
+        self.activity_entry.grid(
+            row=6, column=1, columnspan=2, sticky="ew", padx=10, pady=5
+        )
+
+        # Save button
+        self.save_btn = ctk.CTkButton(
+            self, text="Save Changes", command=self.save_settings
+        )
+        self.save_btn.grid(row=7, column=0, columnspan=3, pady=15)
+
+        # Home button
+        self.home_btn = ctk.CTkButton(self, text="Home", command=self.main)
+        self.home_btn.grid(row=8, column=0, columnspan=3, pady=5)
+
+        # Result message
+        self.result_label = ttk.Label(self, text="", justify="center")
+        self.result_label.grid(row=9, column=0, columnspan=3, pady=5)
+
+    def save_settings(self):
+        try:
+            gender = self.gender_var.get()
+            weight = float(self.weight_entry.get())
+            height = float(self.height_entry.get())
+            age = int(self.age_entry.get())
+            bodyfat = float(self.bodyfat_entry.get())
+            activity = self.activity_var.get()
+
+            # Validate input values
+            if weight <= 0 or height <= 0 or age <= 0:
+                raise ValueError
+
+            if bodyfat < 0 or bodyfat > 100:
+                raise ValueError
+
+            profile = {
+                "gender": gender,
+                "weight_kg": weight,
+                "height_cm": height,
+                "age": age,
+                "bodyfat_percent": bodyfat,
+                "activity_level": activity,
+            }
+
+            # Save updated profile to JSON
+            os.makedirs(os.path.dirname(PROFILE_PATH), exist_ok=True)
+
+            with open(PROFILE_PATH, "w") as f:
+                json.dump(profile, f, indent=2)
+
+            self.result_label.config(text="Settings saved successfully!")
+
+            # Recalculate and refresh main page
+            self.parent.refresh_main_page()
+            self.parent.show_frame(MainPage)
+
+        except ValueError:
+            self.result_label.config(text="Please enter valid values.")
 
     def main(self):
         self.parent.show_frame(MainPage)
-
-    #     # Gender
-    #     self.gender_var = tk.StringVar(value=gender)
-    #     ttk.Label(self, text="Gender:").grid(
-    #         row=1, column=0, sticky="w", padx=5, pady=5
-    #     )
-    #     ctk.CTkRadioButton(
-    #         self, text="Male", variable=self.gender_var, value="Male"
-    #     ).grid(row=1, column=1, sticky="w")
-    #     ctk.CTkRadioButton(
-    #         self, text="Female", variable=self.gender_var, value="Female"
-    #     ).grid(row=1, column=2, sticky="w")
-
-    #     # Weight
-    #     ttk.Label(self, text="Weight (kg):").grid(
-    #         row=2, column=0, sticky="w", padx=5, pady=5
-    #     )
-    #     self.weight_entry = ttk.Entry(self, state="normal")
-    #     self.weight_entry.grid(
-    #         row=2, column=1, columnspan=2, sticky="ew", padx=5, pady=5
-    #     )
-    #     self.weight_entry.insert(0, str(weight))
-
-    #     # Height
-    #     ttk.Label(self, text="Height (cm):").grid(
-    #         row=3, column=0, sticky="w", padx=5, pady=5
-    #     )
-    #     self.height_entry = ttk.Entry(self)
-    #     self.height_entry.grid(
-    #         row=3, column=1, columnspan=2, sticky="ew", padx=5, pady=5
-    #     )
-    #     self.height_entry.insert(0, str(weight))
-
-    #     # Age
-    #     ttk.Label(self, text="Age:").grid(row=4, column=0, sticky="w", padx=5, pady=5)
-    #     self.age_entry = ttk.Entry(self)
-    #     self.age_entry.grid(row=4, column=1, columnspan=2, sticky="ew", padx=5, pady=5)
-    #     self.age_entry.insert(0, str(age))
-
-    #     # Body Fat
-    #     ttk.Label(self, text="Body Fat (%) (leave at 0 if unknown):").grid(
-    #         row=5, column=0, sticky="w", padx=5, pady=5
-    #     )
-    #     self.bodyfat_entry = ttk.Entry(self)
-    #     self.bodyfat_entry.grid(
-    #         row=5, column=1, columnspan=2, sticky="ew", padx=5, pady=5
-    #     )
-    #     self.bodyfat_entry.insert(0, str(bodyfat))
-
-    #     # Activity level
-    #     tk.Label(self, text="Activity Level:").grid(
-    #         row=6, column=0, sticky="w", padx=5, pady=5
-    #     )
-    #     levels = ["Sedentary", "Lightly Active", "Moderately Active", "Very Active"]
-    #     self.activity_var = tk.StringVar(value=levels[0])
-    #     self.activity_entry = tk.OptionMenu(
-    #         self, self.activity_var, *levels, command=self._update_activity_desc
-    #     )
-    #     self.activity_entry.grid(
-    #         row=6, column=1, columnspan=2, sticky="ew", padx=5, pady=5
-    #     )
-
-    #     ACTIVITY_DESC = {
-    #         "Sedentary": "Sedentary is a desk job, a drive to work, and evenings on the couch. Under 5,000 steps a day, no regular exercise. Most office workers without a training habit are here, whether it feels that way or not.",
-    #         "Lightly Active": "Lightly active is someone who walks the dog daily and hits the gym once or twice. Five to seven thousand steps, a short daily walk, a couple of casual workouts a week.",
-    #         "Moderately Active": "Moderately active is where most recreational athletes actually belong. Three to five real training sessions a week, or a job that keeps you on your feet. Seven to ten thousand steps. A cyclist who commutes and lifts on weekends. A parent chasing young kids around a playground.",
-    #         "Very Active": "Very active means six or seven training sessions a week plus a physically demanding day. Ten to twelve thousand steps. Construction workers, personal trainers who demonstrate all day, people deep in marathon training. A desk job with four gym sessions is not very active, no matter how hard the sessions felt.",
-    #     }
-    #     self.ACTIVITY_DESC = ACTIVITY_DESC
-
-    #     description = ACTIVITY_DESC.get(
-    #         self.activity_var.get(),
-    #         "Sedentary is a desk job, a drive to work, and evenings on the couch. Under 5,000 steps a day, no regular exercise. Most office workers without a training habit are here, whether it feels that way or not.",
-    #     )
-    #     self.desc_label = tk.Label(
-    #         self, text=description, justify="center", wraplength=400
-    #     )
-    #     self.desc_label.grid(
-    #         row=7, column=0, columnspan=3, sticky="ew", padx=5, pady=10
-    #     )
-    #     # submit button
-    #     submit_btn = ctk.CTkButton(self, text="Submit", command=self.submit)
-    #     submit_btn.grid(row=8, column=0, columnspan=3, pady=10)
-
-    #     # Result
-    #     self.result_label = ttk.Label(self, text="", justify="center")
-    #     self.result_label.grid(row=9, column=0, columnspan=3, sticky="w", pady=5)
-
-    # def _update_activity_desc(self, _value=None):
-    #     level = self.activity_var.get()
-    #     default = (
-    #         "Sedentary is a desk job, a drive to work, and evenings on the couch. "
-    #         "Under 5,000 steps a day, no regular exercise. Most office workers "
-    #         "without a training habit are here, whether it feels that way or not."
-    #     )
-    #     description = self.ACTIVITY_DESC.get(level, default)
-    #     self.desc_label.config(text=description)
-
-    # def submit(self):
-    #     gender_val = self.gender_var.get()
-    #     try:
-    #         weight_val = float(self.weight_entry.get())
-    #         height_val = float(self.height_entry.get())
-    #         age_val = int(self.age_entry.get())
-    #         bodyfat_val = float(self.bodyfat_entry.get())
-    #     except ValueError:
-    #         self.result_label.config(  # ty:ignore[unresolved-attribute]
-    #             text="Please enter valid numbers for weight, height, age, and body fat."
-    #         )
-    #         return
-
-    #     activity_val = self.activity_var.get()
-
-    #     profile = {
-    #         "gender": gender_val,
-    #         "weight_kg": weight_val,
-    #         "height_cm": height_val,
-    #         "age": age_val,
-    #         "bodyfat_percent": bodyfat_val,
-    #         "activity_level": activity_val,
-    #     }
-
-    #     self.save_profile(profile)
-
-    #     self.result_label.config(text="Profile saved.\n\n")
-    #     self.parent.refresh_main_page()
-    #     self.parent.show_frame(MainPage)
-
-    # def save_profile(self, data: dict):
-    #     os.makedirs(os.path.dirname(PROFILE_PATH), exist_ok=True)
-
-    #     with open(PROFILE_PATH, "w") as f:
-    #         json.dump(data, f, indent=2)
 
 
 # calculations
