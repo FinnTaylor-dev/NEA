@@ -301,7 +301,7 @@ class SettingPage(tk.Frame):
             bodyfat = float(self.bodyfat_entry.get())
             activity = self.activity_var.get()
 
-            # Validate input values
+            # validate input values
             if weight <= 0 or height <= 0 or age <= 0:
                 raise ValueError
 
@@ -317,7 +317,7 @@ class SettingPage(tk.Frame):
                 "activity_level": activity,
             }
 
-            # Save updated profile to JSON
+            # save updated profile to json
             os.makedirs(os.path.dirname(PROFILE_PATH), exist_ok=True)
 
             with open(PROFILE_PATH, "w") as f:
