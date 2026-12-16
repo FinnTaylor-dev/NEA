@@ -6,7 +6,7 @@ from tkinter import ttk
 import customtkinter as ctk
 
 import circularprogressbar
-from CTkPieChart import *
+from CTkPieChart import *  # noqa: F403
 
 PROFILE_PATH = "data/profile.json"
 ACTIVITY_MULTIPLIERS = {
@@ -117,7 +117,7 @@ class MainPage(tk.Frame):
         self.fat = 40
         self.carbs = 300
 
-        self.macro_chart = CTkPieChart(
+        self.macro_chart = CTkPieChart(  # noqa: F405
             self.chart_frame,
             values={
                 "Protein": {"value": self.protein, "color": "#e67e22"},
@@ -162,7 +162,7 @@ class MainPage(tk.Frame):
             gender, weight, height, age, bodyfat, activity_level
         )
 
-        info = (
+        info = (  # noqa: F841
             f"Gender: {gender}\n"
             f"Weight: {weight} kg\n"
             f"Height: {height} cm\n"
@@ -326,7 +326,7 @@ class SettingPage(tk.Frame):
             self.result_label.config(text="Settings saved successfully!")
             print("Updated profile settings")
 
-            # Recalculate and refresh main page
+            # recalculate and refresh main page
             self.parent.refresh_main_page()
             self.parent.show_frame(MainPage)
 

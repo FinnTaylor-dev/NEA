@@ -52,7 +52,7 @@ class CircularProgressBar(tk.Frame):
             85,
             text=f"{self.tdee:.0f} kcal",
             fill="white",
-            font=("Arial", 14, "bold"),
+            font=("Arial", 14),
         )
 
         self.canvas.create_text(
