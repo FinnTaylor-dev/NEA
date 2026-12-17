@@ -40,7 +40,7 @@ def add_food_entry(
     eaten_at=None,
 ):
     if eaten_at is None:
-        eaten_at = datetime.now().isoformat(timespec="seconds")
+        eaten_at = datetime.now().isoformat(timespec="minutes")
 
     with get_connection() as conn:
         cursor = conn.execute(
